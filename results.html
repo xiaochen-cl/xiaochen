@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>成绩查询 · 运动会</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; padding: 30px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 30px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        h1 { color: #1e3c72; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .back-link { background: #4a90e2; color: white; padding: 10px 20px; border-radius: 40px; text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+        .back-link:hover { background: #357abd; }
+        .search-box { margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+        .search-box input { flex: 1; padding: 14px 18px; border: 1px solid #ddd; border-radius: 40px; font-size: 16px; outline: none; min-height: 44px; }
+        .search-box button { background: #4a90e2; color: white; border: none; padding: 0 30px; border-radius: 40px; cursor: pointer; font-size: 16px; min-height: 44px; }
+        .search-box button:hover { background: #357abd; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        th { background: #1e3c72; color: white; padding: 14px 10px; text-align: left; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eef2f6; }
+        .empty-msg { text-align: center; color: #999; padding: 30px; }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .search-box { flex-direction: column; }
+            .search-box button { width: 100%; }
+            th, td { font-size: 14px; padding: 10px 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            🏆 比赛成绩查询
+            <a href="index.html" class="back-link">← 返回首页</a>
+        </h1>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="输入项目名称（如 男子200米）" autocomplete="off">
+            <button onclick="filterResults()">搜索</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>项目</th>
+                    <th>冠军</th>
+                    <th>成绩</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // 模拟成绩数据
+        const allResults = [
+            { event: '男子200米', champion: '李明', result: '22.3秒', note: '破校纪录' },
+            { event: '女子200米', champion: '王芳', result: '25.1秒', note: '' },
+            { event: '男子400米', champion: '张伟', result: '51.2秒', note: '' },
+            { event: '女子400米', champion: '赵丽', result: '58.6秒', note: '' },
+            { event: '男子1500米', champion: '陈强', result: '4分12秒', note: '' },
+            { event: '女子800米', champion: '刘娜', result: '2分28秒', note: '新纪录' },
+            { event: '男子4×100米接力', champion: '计算机学院', result: '43.5秒', note: '' },
+            { event: '女子4×100米接力', champion: '经管学院', result: '49.2秒', note: '' },
+            { event: '跳远', champion: '王磊', result: '6.85米', note: '' },
+            { event: '跳高', champion: '孙悦', result: '1.92米', note: '' }
+        ];
+
+        function renderResults(filter = '') {
+            const tbody = document.getElementById('resultsTable');
+            tbody.innerHTML = '';
+            const filtered = filter 
+                ? allResults.filter(r => r.event.includes(filter))
+                : allResults;
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">没有匹配的成绩</td></tr>';
+                return;
+            }
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${r.event}</td><td>${r.champion}</td><td>${r.result}</td><td>${r.note}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.filterResults = function() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            renderResults(keyword);
+        };
+
+        // 初始渲染
+        renderResults();
+    </script>
+</body>
+</html>

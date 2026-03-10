@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>后台管理 · 运动会报名</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        
+        /* 密码验证层 */
+        .auth-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .auth-card h2 { color: #1e3c72; margin-bottom: 20px; }
+        .auth-card input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e7ff;
+            border-radius: 40px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .auth-card input:focus { border-color: #4a90e2; }
+        .auth-card button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .auth-card button:hover { background: #357abd; }
+        .error-msg { color: #dc3545; margin-top: 15px; font-size: 14px; }
+
+        /* 管理主界面（默认隐藏） */
+        .admin-container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            display: none;
+        }
+        .admin-container.visible { display: block; }
+
+        /* 原有样式保持不变 */
+        h1 { font-size: 32px; color: #1e3c72; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .back-link { background: #4a90e2; color: white; padding: 8px 20px; border-radius: 40px; text-decoration: none; font-size: 16px; transition: background 0.2s; }
+        .back-link:hover { background: #357abd; }
+        .form-panel { background: #f8faff; border-radius: 24px; padding: 25px; margin: 30px 0; border: 1px solid #e0e7ff; }
+        .form-group { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; }
+        .form-group input, .form-group select { padding: 12px 18px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; flex: 1 1 180px; outline: none; }
+        .form-group button { padding: 12px 28px; border-radius: 40px; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn-primary { background: #4a90e2; color: white; }
+        .btn-primary:hover { background: #357abd; }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #1e3c72; color: white; padding: 14px 10px; text-align: left; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eef2f6; }
+        .actions button { padding: 6px 14px; border-radius: 30px; border: none; cursor: pointer; margin-right: 6px; font-size: 13px; }
+        .edit-btn { background: #ffc107; color: #333; }
+        .edit-btn:hover { background: #e0a800; }
+        .delete-btn { background: #dc3545; color: white; }
+        .delete-btn:hover { background: #c82333; }
+        .empty-msg { text-align: center; color: #999; padding: 30px; }
+        .footer { margin-top: 20px; color: #888; font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+    <!-- 密码验证层 -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-card">
+            <h2>🔐 管理员验证</h2>
+            <input type="password" id="adminPassword" placeholder="请输入密码" autofocus>
+            <button onclick="verifyPassword()">进入管理后台</button>
+            <div id="authError" class="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- 管理主界面 -->
+    <div id="adminContainer" class="admin-container">
+        <h1>
+            ⚙️ 报名管理后台
+            <a href="index.html" class="back-link" target="_blank">🏠 返回首页</a>
+        </h1>
+        <p style="color: #666;">对全部报名记录进行增删改查，数据实时同步到首页。</p>
+
+        <!-- 添加/编辑表单 -->
+        <div class="form-panel">
+            <h2 id="formTitle">➕ 添加新报名</h2>
+            <div class="form-group">
+                <input type="text" id="name" placeholder="姓名" value="">
+                <input type="text" id="studentId" placeholder="学号" value="">
+                <select id="event">
+                    <option value="男子200米">男子200米</option>
+                    <option value="女子200米">女子200米</option>
+                    <option value="男子400米">男子400米</option>
+                    <option value="女子400米">女子400米</option>
+                    <option value="男子1500米">男子1500米</option>
+                    <option value="女子800米">女子800米</option>
+                    <option value="男子4×100米接力">男子4×100米接力</option>
+                    <option value="女子4×100米接力">女子4×100米接力</option>
+                    <option value="跳远">跳远</option>
+                    <option value="跳高">跳高</option>
+                </select>
+                <button class="btn-primary" id="saveBtn" onclick="addOrUpdate()">添加</button>
+                <button class="btn-secondary" id="cancelBtn" style="display:none;" onclick="cancelEdit()">取消</button>
+            </div>
+        </div>
+
+        <!-- 报名列表 -->
+        <table>
+            <thead>
+                <tr><th>ID</th><th>姓名</th><th>学号</th><th>项目</th><th>操作</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <div class="footer">💡 点击编辑可修改，删除不可恢复。</div>
+    </div>
+
+    <script>
+        // 密码常量
+        const ADMIN_PASSWORD = '123456';
+
+        // 页面加载时检查是否已经认证
+        (function() {
+            if (sessionStorage.getItem('adminAuth') === 'true') {
+                // 已认证，显示管理界面，隐藏验证层
+                document.getElementById('authOverlay').style.display = 'none';
+                document.getElementById('adminContainer').classList.add('visible');
+                // 加载数据
+                renderTable();
+            } else {
+                // 未认证，显示验证层
+                document.getElementById('authOverlay').style.display = 'flex';
+            }
+        })();
+
+        // 验证密码
+        window.verifyPassword = function() {
+            const pwd = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('authError');
+            if (pwd === ADMIN_PASSWORD) {
+                // 密码正确，保存认证状态
+                sessionStorage.setItem('adminAuth', 'true');
+                // 隐藏验证层，显示管理界面
+                document.getElementById('authOverlay').style.display = 'none';
+                document.getElementById('adminContainer').classList.add('visible');
+                // 加载数据
+                renderTable();
+            } else {
+                errorDiv.textContent = '密码错误，请重新输入';
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        };
+
+        // 允许回车键提交密码
+        document.getElementById('adminPassword')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyPassword();
+        });
+
+        // ---------- 以下为原有后台管理代码（略作调整，确保函数全局可用）----------
+        const EVENTS = [
+            "男子200米", "女子200米", "男子400米", "女子400米",
+            "男子1500米", "女子800米", "男子4×100米接力", "女子4×100米接力",
+            "跳远", "跳高"
+        ];
+
+        let editingId = null;  // 当前正在编辑的ID
+
+        // 获取数据
+        function getRegistrations() {
+            return JSON.parse(localStorage.getItem('registrations')) || [];
+        }
+
+        // 保存数据
+        function saveRegistrations(data) {
+            localStorage.setItem('registrations', JSON.stringify(data));
+            // 触发其他页面更新
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const regs = getRegistrations();
+            const tbody = document.getElementById('tableBody');
+            if (!tbody) return; // 防止未认证时调用
+            tbody.innerHTML = '';
+            if (regs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">暂无报名记录</td></tr>';
+                return;
+            }
+            regs.sort((a,b) => a.id - b.id).forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.id}</td>
+                    <td>${r.name}</td>
+                    <td>${r.studentId}</td>
+                    <td>${r.event}</td>
+                    <td class="actions">
+                        <button class="edit-btn" onclick="startEdit(${r.id})">编辑</button>
+                        <button class="delete-btn" onclick="deleteReg(${r.id})">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 添加或更新记录
+        window.addOrUpdate = function() {
+            const name = document.getElementById('name').value.trim();
+            const studentId = document.getElementById('studentId').value.trim();
+            const event = document.getElementById('event').value;
+            if (!name || !studentId) {
+                alert('姓名和学号不能为空');
+                return;
+            }
+            let regs = getRegistrations();
+            if (editingId !== null) {
+                // 更新
+                regs = regs.map(r => r.id === editingId ? { ...r, name, studentId, event } : r);
+                saveRegistrations(regs);
+                cancelEdit();
+            } else {
+                // 新增
+                const newId = regs.length ? Math.max(...regs.map(r => r.id)) + 1 : 1;
+                regs.push({ id: newId, name, studentId, event });
+                saveRegistrations(regs);
+                clearForm();
+            }
+            renderTable();
+        };
+
+        // 删除记录
+        window.deleteReg = function(id) {
+            if (!confirm('确定删除该报名记录吗？')) return;
+            let regs = getRegistrations();
+            regs = regs.filter(r => r.id !== id);
+            saveRegistrations(regs);
+            if (editingId === id) cancelEdit();
+            renderTable();
+        };
+
+        // 开始编辑
+        window.startEdit = function(id) {
+            const regs = getRegistrations();
+            const reg = regs.find(r => r.id === id);
+            if (!reg) return;
+            document.getElementById('name').value = reg.name;
+            document.getElementById('studentId').value = reg.studentId;
+            document.getElementById('event').value = reg.event;
+            document.getElementById('saveBtn').textContent = '更新';
+            document.getElementById('formTitle').innerHTML = '✏️ 编辑报名';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+            editingId = id;
+        };
+
+        // 取消编辑
+        window.cancelEdit = function() {
+            clearForm();
+            document.getElementById('saveBtn').textContent = '添加';
+            document.getElementById('formTitle').innerHTML = '➕ 添加新报名';
+            document.getElementById('cancelBtn').style.display = 'none';
+            editingId = null;
+        };
+
+        // 清空表单
+        function clearForm() {
+            document.getElementById('name').value = '';
+            document.getElementById('studentId').value = '';
+            document.getElementById('event').value = EVENTS[0];
+        }
+
+        // 监听其他页面修改（如首页报名导致数据变化）
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'registrations' && sessionStorage.getItem('adminAuth') === 'true') {
+                renderTable();
+            }
+        });
+    </script>
+</body>
+</html>

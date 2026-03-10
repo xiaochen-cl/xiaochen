@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>参赛名单 · 运动会</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; padding: 30px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 30px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        h1 { color: #1e3c72; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+        .back-link { background: #4a90e2; color: white; padding: 8px 20px; border-radius: 40px; text-decoration: none; font-size: 16px; }
+        .back-link:hover { background: #357abd; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #1e3c72; color: white; padding: 14px 10px; text-align: left; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eef2f6; }
+        .empty-msg { text-align: center; color: #999; padding: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            👥 全部参赛名单
+            <a href="index.html" class="back-link">← 返回首页</a>
+        </h1>
+        <table>
+            <thead><tr><th>姓名</th><th>学号</th><th>项目</th></tr></thead>
+            <tbody id="participantTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function loadParticipants() {
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            const tbody = document.getElementById('participantTable');
+            tbody.innerHTML = '';
+            if (registrations.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-msg">暂无报名记录</td></tr>';
+                return;
+            }
+            registrations.sort((a,b) => a.id - b.id).forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${r.name}</td><td>${r.studentId}</td><td>${r.event}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        loadParticipants();
+
+        // 监听其他页面修改
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'registrations') loadParticipants();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>比赛进度 · 运动会</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; padding: 30px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 30px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        h1 { color: #1e3c72; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .back-link { background: #4a90e2; color: white; padding: 10px 20px; border-radius: 40px; text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+        .back-link:hover { background: #357abd; }
+        .schedule-list { list-style: none; margin-top: 20px; }
+        .schedule-item { background: #f8faff; margin: 12px 0; padding: 18px 20px; border-radius: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .event-name { font-weight: 600; color: #1e3c72; font-size: 18px; }
+        .status {
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            background: #e0e7ff;
+            color: #2a5298;
+        }
+        .status.ongoing { background: #ffecb3; color: #b76e00; }  /* 进行中 */
+        .status.finished { background: #c8e6c9; color: #2e7d32; }  /* 已结束 */
+        .status.not-started { background: #ffcdd2; color: #b71c1c; } /* 暂未开始 */
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .schedule-item { flex-direction: column; align-items: flex-start; }
+            .status { align-self: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            ⏱️ 比赛进度
+            <a href="index.html" class="back-link">← 返回首页</a>
+        </h1>
+
+        <ul class="schedule-list" id="scheduleList"></ul>
+    </div>
+
+    <script>
+        // 模拟比赛进度数据
+        const events = [
+            { name: '男子200米', status: 'finished' },        // 已结束
+            { name: '女子200米', status: 'finished' },
+            { name: '男子400米', status: 'ongoing' },         // 进行中
+            { name: '女子400米', status: 'not-started' },     // 暂未开始
+            { name: '男子1500米', status: 'not-started' },
+            { name: '女子800米', status: 'finished' },
+            { name: '男子4×100米接力', status: 'ongoing' },
+            { name: '女子4×100米接力', status: 'not-started' },
+            { name: '跳远', status: 'finished' },
+            { name: '跳高', status: 'not-started' }
+        ];
+
+        const statusMap = {
+            'finished': { text: '已结束', className: 'finished' },
+            'ongoing': { text: '进行中', className: 'ongoing' },
+            'not-started': { text: '暂未开始', className: 'not-started' }
+        };
+
+        function renderSchedule() {
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = '';
+            events.forEach(e => {
+                const status = statusMap[e.status];
+                const li = document.createElement('li');
+                li.className = 'schedule-item';
+                li.innerHTML = `
+                    <span class="event-name">${e.name}</span>
+                    <span class="status ${status.className}">${status.text}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        renderSchedule();
+    </script>
+</body>
+</html>

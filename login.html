@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>运动会报名 · 登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: white; border-radius: 30px; padding: 40px; width: 90%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; }
+        h1 { color: #1e3c72; margin-bottom: 10px; font-size: 28px; }
+        .sub { color: #666; margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        input { width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 40px; font-size: 16px; outline: none; transition: border 0.2s; }
+        input:focus { border-color: #4a90e2; }
+        button { background: #4a90e2; color: white; border: none; padding: 14px; width: 100%; border-radius: 40px; font-size: 18px; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+        button:hover { background: #357abd; }
+        .footer { margin-top: 20px; color: #888; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>🏅 运动会报名</h1>
+        <div class="sub">请填写姓名与学号进入</div>
+        <div class="input-group">
+            <label>姓名</label>
+            <input type="text" id="name" placeholder="例如：张三">
+        </div>
+        <div class="input-group">
+            <label>学号</label>
+            <input type="text" id="studentId" placeholder="例如：20240001">
+        </div>
+        <button onclick="login()">进入报名系统</button>
+        <div class="footer">仅用于报名确认，信息仅本地存储</div>
+    </div>
+
+    <script>
+        function login() {
+            const name = document.getElementById('name').value.trim();
+            const studentId = document.getElementById('studentId').value.trim();
+            if (!name || !studentId) {
+                alert('姓名和学号不能为空');
+                return;
+            }
+            sessionStorage.setItem('currentUser', JSON.stringify({ name, studentId }));
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

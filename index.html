@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>运动会 · 首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; }
+        .navbar { background: white; padding: 15px 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .logo { font-size: 24px; font-weight: 700; color: #1e3c72; }
+        .user-info { color: #2a5298; font-weight: 500; }
+        .user-info button { margin-left: 15px; padding: 6px 16px; background: #f0f0f0; border: none; border-radius: 30px; cursor: pointer; min-height: 44px; }
+        .container { max-width: 1300px; margin: 30px auto; padding: 0 20px; }
+        .modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
+        .card { background: white; border-radius: 24px; padding: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.02); transition: transform 0.2s; border: 1px solid #eef2f6; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(0,0,0,0.05); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; cursor: pointer; min-height: 44px; }
+        .card-header h2 { font-size: 22px; color: #1e3c72; border-left: 6px solid #4a90e2; padding-left: 16px; }
+        .card-header a { color: #4a90e2; text-decoration: none; font-size: 14px; padding: 8px 12px; }
+        .card-header a:hover { text-decoration: underline; }
+        .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .event-item { background: #f8faff; padding: 12px; border-radius: 18px; text-align: center; color: #2a5298; font-weight: 500; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+        .rule-item { background: #f8faff; padding: 10px 15px; border-radius: 30px; margin: 8px 0; min-height: 44px; display: flex; align-items: center; }
+        table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        th { text-align: left; padding: 12px 8px; background: #1e3c72; color: white; border-radius: 16px 16px 0 0; }
+        td { padding: 10px 8px; border-bottom: 1px solid #e0e7ff; }
+        .my-events { background: #f0f5ff; border-radius: 20px; padding: 15px; margin-top: 15px; }
+        .my-events h3 { margin-bottom: 10px; color: #1e3c72; }
+        .badge { background: #4a90e2; color: white; padding: 8px 16px; border-radius: 40px; display: inline-block; margin: 4px; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+        .select-group { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+        select, button { padding: 12px 20px; border-radius: 40px; border: 1px solid #ccc; font-size: 15px; outline: none; min-height: 44px; }
+        button.primary { background: #4a90e2; color: white; border: none; cursor: pointer; transition: background 0.2s; }
+        button.primary:hover { background: #357abd; }
+        button.secondary { background: #f0f0f0; border: none; cursor: pointer; }
+        .footer { margin-top: 40px; text-align: center; color: #888; }
+        .footer a { color: #4a90e2; text-decoration: none; margin: 0 10px; padding: 8px 12px; display: inline-block; }
+
+        /* 移动端优化 */
+        @media (max-width: 900px) {
+            .modules { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .card { padding: 18px; }
+            .card-header h2 { font-size: 20px; }
+            .event-grid { grid-template-columns: repeat(2, 1fr); }
+            .select-group { flex-direction: column; }
+            .select-group select, .select-group button { width: 100%; }
+            .badge { font-size: 13px; padding: 6px 10px; }
+            .navbar { padding: 10px 15px; }
+            .logo { font-size: 20px; }
+            .user-info { font-size: 14px; }
+            .user-info button { padding: 5px 12px; margin-left: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🏟️ 阳光运动会</div>
+        <div class="user-info" id="userDisplay"></div>
+    </div>
+
+    <div class="container">
+        <div class="modules">
+            <!-- 板块1：项目介绍 -->
+            <div class="card">
+                <div class="card-header" onclick="window.location.href='events.html'">
+                    <h2>📋 项目介绍</h2>
+                    <a href="events.html">查看全部 →</a>
+                </div>
+                <div class="event-grid" id="eventIntro"></div>
+            </div>
+
+            <!-- 板块2：比赛规则 -->
+            <div class="card">
+                <div class="card-header" onclick="window.location.href='rules.html'">
+                    <h2>📏 比赛规则</h2>
+                    <a href="rules.html">查看全部 →</a>
+                </div>
+                <div id="ruleSummary"></div>
+            </div>
+
+            <!-- 板块3：参赛名单 -->
+            <div class="card">
+                <div class="card-header" onclick="window.location.href='participants.html'">
+                    <h2>👥 参赛名单</h2>
+                    <a href="participants.html">查看全部 →</a>
+                </div>
+                <table>
+                    <thead><tr><th>姓名</th><th>学号</th><th>项目</th></tr></thead>
+                    <tbody id="participantSummary"></tbody>
+                </table>
+            </div>
+
+            <!-- 板块4：我的报名 -->
+            <div class="card">
+                <h2>📝 我的报名</h2>
+                <div id="myEventsDisplay" class="my-events">
+                    <h3>已报名项目</h3>
+                    <div id="myEventsList"></div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h3>报名新项目</h3>
+                    <div class="select-group">
+                        <select id="eventSelect"></select>
+                        <button class="primary" onclick="registerEvent()">报名</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新增板块5：成绩查询 -->
+            <div class="card">
+                <div class="card-header" onclick="window.location.href='results.html'">
+                    <h2>🏆 成绩查询</h2>
+                    <a href="results.html">查看全部 →</a>
+                </div>
+                <p style="color: #666; margin-bottom: 10px;">点击查看所有项目比赛成绩</p>
+                <div style="background: #f8faff; border-radius: 30px; padding: 12px; text-align: center; color: #4a90e2;">
+                    最新：男子200米冠军李明 22.3秒
+                </div>
+            </div>
+
+            <!-- 新增板块6：比赛进度 -->
+            <div class="card">
+                <div class="card-header" onclick="window.location.href='schedule.html'">
+                    <h2>⏱️ 比赛进度</h2>
+                    <a href="schedule.html">查看全部 →</a>
+                </div>
+                <p style="color: #666; margin-bottom: 10px;">各项目当前状态，未开始标注“暂未开始”</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span style="background: #ffcdd2; color: #b71c1c; padding: 6px 12px; border-radius: 40px;">暂未开始</span>
+                    <span style="background: #ffecb3; color: #b76e00; padding: 6px 12px; border-radius: 40px;">进行中</span>
+                    <span style="background: #c8e6c9; color: #2e7d32; padding: 6px 12px; border-radius: 40px;">已结束</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <a href="admin.html" target="_blank">⚙️ 后台管理</a> · 数据本地存储，实时生效
+        </div>
+    </div>
+
+    <script>
+        // ---------- 全局数据 ----------
+        const EVENTS = [
+            "男子200米", "女子200米", "男子400米", "女子400米",
+            "男子1500米", "女子800米", "男子4×100米接力", "女子4×100米接力",
+            "跳远", "跳高"
+        ];
+
+        const RULES = {
+            "男子200米": "分道跑，弯道起跑，不得串道。",
+            "女子200米": "分道跑，弯道起跑，不得串道。",
+            "男子400米": "分道跑，一个弯道后抢道。",
+            "女子400米": "分道跑，一个弯道后抢道。",
+            "男子1500米": "不分道，起跑后即可抢道。",
+            "女子800米": "不分道，起跑后即可抢道。",
+            "男子4×100米接力": "分道跑，接力区20米，须在接力区内完成交接棒。",
+            "女子4×100米接力": "分道跑，接力区20米，须在接力区内完成交接棒。",
+            "跳远": "起跳板前沿到沙坑，每人三次试跳，取最好成绩。",
+            "跳高": "每高度三次试跳，连续失败三次淘汰。"
+        };
+
+        // 初始化 localStorage 数据
+        if (!localStorage.getItem('registrations')) {
+            const sample = [
+                { id: 1, name: '李明', studentId: '2024001', event: '男子200米' },
+                { id: 2, name: '王芳', studentId: '2024012', event: '女子800米' },
+                { id: 3, name: '张伟', studentId: '2024023', event: '跳远' }
+            ];
+            localStorage.setItem('registrations', JSON.stringify(sample));
+        }
+
+        // 获取当前登录用户
+        const currentUser = (() => {
+            const userStr = sessionStorage.getItem('currentUser');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return JSON.parse(userStr);
+        })();
+
+        document.getElementById('userDisplay').innerHTML = `
+            <span>👤 ${currentUser.name} (${currentUser.studentId})</span>
+            <button onclick="logout()">切换账号</button>
+        `;
+
+        window.logout = function() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        };
+
+        // 渲染首页概要
+        function renderSummaries() {
+            renderEventSummary();
+            renderRuleSummary();
+            renderParticipantSummary();
+            renderMyEvents();
+            renderEventSelect();
+        }
+
+        // 项目介绍概要：只显示前3个
+        function renderEventSummary() {
+            const container = document.getElementById('eventIntro');
+            container.innerHTML = EVENTS.slice(0, 3).map(e => `<div class="event-item">${e}</div>`).join('');
+        }
+
+        // 比赛规则概要：只显示前2条
+        function renderRuleSummary() {
+            const container = document.getElementById('ruleSummary');
+            const firstTwo = EVENTS.slice(0, 2);
+            container.innerHTML = firstTwo.map(e => `<div class="rule-item"><strong>${e}：</strong> ${RULES[e]}</div>`).join('');
+        }
+
+        // 参赛名单概要：只显示最近3条
+        function renderParticipantSummary() {
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            const tbody = document.getElementById('participantSummary');
+            const recent = [...registrations].sort((a,b) => b.id - a.id).slice(0, 3);
+            tbody.innerHTML = '';
+            recent.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${r.name}</td><td>${r.studentId}</td><td>${r.event}</td>`;
+                tbody.appendChild(tr);
+            });
+            if (recent.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">暂无报名数据</td></tr>';
+            }
+        }
+
+        // 我的报名
+        function renderMyEvents() {
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            const myRegs = registrations.filter(r => r.studentId === currentUser.studentId && r.name === currentUser.name);
+            const container = document.getElementById('myEventsList');
+            if (myRegs.length === 0) {
+                container.innerHTML = '<p style="color:#999;">您还没有报名任何项目。</p>';
+                return;
+            }
+            container.innerHTML = myRegs.map(r => `<span class="badge">${r.event}</span>`).join('');
+        }
+
+        // 渲染可选项目下拉框
+        function renderEventSelect() {
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            const myEvents = registrations
+                .filter(r => r.studentId === currentUser.studentId && r.name === currentUser.name)
+                .map(r => r.event);
+            const availableEvents = EVENTS.filter(e => !myEvents.includes(e));
+            const select = document.getElementById('eventSelect');
+            select.innerHTML = availableEvents.map(e => `<option value="${e}">${e}</option>`).join('');
+            if (availableEvents.length === 0) {
+                select.innerHTML = '<option value="">所有项目已报名</option>';
+            }
+        }
+
+        // 报名新项目
+        window.registerEvent = function() {
+            const select = document.getElementById('eventSelect');
+            const event = select.value;
+            if (!event) {
+                alert('没有可报名的项目');
+                return;
+            }
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            const already = registrations.some(r => r.studentId === currentUser.studentId && r.event === event);
+            if (already) {
+                alert('您已经报名该项目');
+                renderEventSelect();
+                return;
+            }
+            const newId = registrations.length ? Math.max(...registrations.map(r => r.id)) + 1 : 1;
+            registrations.push({
+                id: newId,
+                name: currentUser.name,
+                studentId: currentUser.studentId,
+                event: event
+            });
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+            renderSummaries();
+        };
+
+        renderSummaries();
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'registrations') {
+                renderSummaries();
+            }
+        });
+    </script>
+</body>
+</html>
